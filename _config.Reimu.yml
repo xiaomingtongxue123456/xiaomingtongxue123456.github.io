@@ -35,3 +35,8 @@ pjax:
 # 统一切到 jsdelivr；各资源与主题内置的 SRI 哈希已逐项校验一致
 vendor:
   webcache: https://cdn.jsdelivr.net/npm/
+
+toc_options:
+  list_number: false
+  min_depth: 2
+  max_depth: 3

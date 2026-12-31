@@ -10,3 +10,9 @@ generator_search:
   enable: true
   field: post
   content: true
+
+# 第三方静态资源源站（主题默认 npm.webcache.cn 在部分网络下返回 403，
+# 会导致不蒜子访问量、烟花、复制按钮、图片懒加载等脚本加载失败）
+# 统一切到 jsdelivr；各资源与主题内置的 SRI 哈希已逐项校验一致
+vendor:
+  webcache: https://cdn.jsdelivr.net/npm/

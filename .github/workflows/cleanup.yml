@@ -1,0 +1,29 @@
+name: Cleanup build artifacts from main
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/cleanup.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Remove old build artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git rm -r --ignore-unmatch 404.html index.html sw.js 2026 archives avatar css images js tags
+          if git diff --cached --quiet; then
+            echo "nothing to clean"
+          else
+            git commit -m "chore: remove build artifacts from main"
+            git push origin main
+          fi

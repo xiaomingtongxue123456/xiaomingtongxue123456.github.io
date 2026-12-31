@@ -1,0 +1,12 @@
+# reimu 主题配置覆盖（与 themes/Reimu/_config.yml 合并）
+# 只列出需要覆盖的项，其余沿用主题默认值。
+
+# 侧边栏社交链接（原站点为空）
+social:
+  github: https://github.com/xiaomingtongxue123456
+
+# 站内本地搜索（主题内置 hexo-generator-search）
+generator_search:
+  enable: true
+  field: post
+  content: true

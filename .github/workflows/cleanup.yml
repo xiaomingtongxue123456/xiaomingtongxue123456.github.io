@@ -1,4 +1,4 @@
-name: Cleanup build artifacts from main
+name: Cleanup main
 
 on:
   push:
@@ -16,14 +16,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Remove old build artifacts
+      - name: Remove old posts and untrack build outputs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git rm -r --ignore-unmatch 404.html index.html sw.js 2026 archives avatar css images js tags
+          git rm -f --ignore-unmatch \
+            "source/_posts/git使用教程.md" \
+            "source/_posts/hello-world.md" \
+            "source/_posts/hexo博客发布流程.md" \
+            "source/_posts/hexo常用指令集.md"
+          git rm -r --cached --ignore-unmatch node_modules public db.json .deploy_git
           if git diff --cached --quiet; then
             echo "nothing to clean"
           else
-            git commit -m "chore: remove build artifacts from main"
+            git commit -m "chore: 清理旧文章并停止跟踪构建产物"
             git push origin main
           fi

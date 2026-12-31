@@ -73,6 +73,16 @@
     margin: 16px 0;
   }
 
+  .paragraph-anchor {
+    opacity: 0;
+    text-decoration: none !important;
+    transition: 0.3s;
+  }
+
+  p:hover > .paragraph-anchor, li:hover > .paragraph-anchor, dd:hover > .paragraph-anchor, dt:hover > .paragraph-anchor, td:hover > .paragraph-anchor, th:hover > .paragraph-anchor, blockquote:hover > .paragraph-anchor, details:hover > .paragraph-anchor, figure:hover > .paragraph-anchor, figcaption:hover > .paragraph-anchor {
+    opacity: 0.4;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-weight: bold;
     line-height: line-height-title;
@@ -546,20 +556,16 @@ if (hexo-config('math.enable') && hexo-config('math.katex.enable')) {
 
   .katex-html {
     padding: 4px;
-
-    .base {
-      margin: 0 auto;
-    }
   }
 
-  .katex-html:has(span.tag) {
-    display: flex !important;
+  .katex-display > .katex > .katex-html > .tag {
+    position: absolute;
+    padding-left: 0.5rem;
   }
 
-  .katex-display>.katex>.katex-html>.tag {
+  .tag-overflowed {
+    display: inline-block;
     position: relative !important;
-    float: right;
-    margin-left: 0.25rem;
   }
 }
 

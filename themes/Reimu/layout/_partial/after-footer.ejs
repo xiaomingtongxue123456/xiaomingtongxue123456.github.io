@@ -1,8 +1,15 @@
-<%- js({ src: vendorCdn(theme.vendor.js.lazysizes)[0], integrity: vendorCdnIntegrity(theme.vendor.js.lazysizes)[0], crossorigin: "anonymous"}) %>
-<%- js({ src: vendorCdn(theme.vendor.js.clipboard)[0], integrity: vendorCdnIntegrity(theme.vendor.js.clipboard)[0], crossorigin: "anonymous"}) %>
+<%_
+  const vendor = (key, extra = {}) => js(Object.assign({
+    src: vendorCdn(theme.vendor.js[key])[0],
+    integrity: vendorCdnIntegrity(theme.vendor.js[key])[0],
+    crossorigin: "anonymous",
+  }, extra));
+_%>
+<%- vendor('lazysizes') %>
+<%- vendor('clipboard') %>
 
 <%_ if (theme.material_theme.enable) { _%>
-  <%- js({src: vendorCdn(theme.vendor.js.material_theme)[0], integrity: vendorCdnIntegrity(theme.vendor.js.material_theme)[0], crossorigin: "anonymous"}) %>
+  <%- vendor('material_theme') %>
 <%_ } _%>
 
 <%- js('js/script.js') %>
@@ -12,8 +19,8 @@
   <script>
     var aosInit = () => {
       AOS.init({
-        duration: 1000,
-        easing: "ease",
+        duration: 700,
+        easing: "ease-out-cubic",
         once: true,
         offset: 50,
       });
@@ -51,8 +58,8 @@
       }
     };
   </script>
-  <%- js({src: vendorCdn(theme.vendor.js.algolia)[0], integrity: vendorCdnIntegrity(theme.vendor.js.algolia)[0], crossorigin: "anonymous", defer: true}) %>
-  <%- js({src: vendorCdn(theme.vendor.js.instantsearch)[0], integrity: vendorCdnIntegrity(theme.vendor.js.instantsearch)[0], crossorigin: "anonymous", defer: true}) %>
+  <%- vendor('algolia', { defer: true }) %>
+  <%- vendor('instantsearch', { defer: true }) %>
   <%- js({src: 'js/algolia_search.js', defer: true}) %>
 <%_ } _%>
 
@@ -64,11 +71,11 @@
       }
     }
   </script>
-  <%- js({src: vendorCdn(theme.vendor.js.firework)[0], integrity: vendorCdnIntegrity(theme.vendor.js.firework)[0], crossorigin: "anonymous", onload: "setupFirework()", defer: true}) %>
+  <%- vendor('firework', { onload: "setupFirework()", defer: true }) %>
 <%_ } _%>
 
 <%_ if (theme.pjax.enable) { _%>
-  <%- js({src: vendorCdn(theme.vendor.js.pjax)[0], integrity: vendorCdnIntegrity(theme.vendor.js.pjax)[0], crossorigin: "anonymous"}) %>
+  <%- vendor('pjax') %>
   <%- js('js/pjax.js') %>
 <%_ } _%>
 
@@ -82,11 +89,11 @@
 <%_ } _%>
 
 <%_ if (theme.live2d_widgets.enable) { _%>
-  <%- js({src: vendorCdn(theme.vendor.js.live2d_widgets)[0], integrity: vendorCdnIntegrity(theme.vendor.js.live2d_widgets)[0], crossorigin: "anonymous"}) %>
+  <%- vendor('live2d_widgets') %>
 <%_ } _%>
 
 <%_ if (theme.quicklink.enable) { _%>
-  <%- js({src: vendorCdn(theme.vendor.js.quicklink)[0], integrity: vendorCdnIntegrity(theme.vendor.js.quicklink)[0], crossorigin: "anonymous"}) %>
+  <%- vendor('quicklink') %>
   <script data-pjax>
     window.quicklink?.listen({
       timeout: <%= theme.quicklink.timeout %>,
@@ -116,10 +123,9 @@
       </script>
     <%_ } _%>   
     <%_ if (theme.mermaid.enable && page.mermaid) { _%>
-      <%- js({src: vendorCdn(theme.vendor.js.mermaid)[0], integrity: vendorCdnIntegrity(theme.vendor.js.mermaid)[0], crossorigin: "anonymous", 'data-pjax': true}) %>
-      <%- js({src: vendorCdn(theme.vendor.js.dompurify)[0], integrity: vendorCdnIntegrity(theme.vendor.js.dompurify)[0], crossorigin: "anonymous"}) %>
+      <%- vendor('mermaid', { 'data-pjax': true }) %>
       <%_ if (theme.mermaid.zoom) { _%>
-        <%- js({src: vendorCdn(theme.vendor.js.svg_pan_zoom)[0], integrity: vendorCdnIntegrity(theme.vendor.js.svg_pan_zoom)[0], crossorigin: "anonymous"}) %>
+        <%- vendor('svg_pan_zoom') %>
       <%_ } _%>
       <script data-pjax>
         if (window.mermaid) {
@@ -139,16 +145,15 @@
             });
           };
           const saveOriginalData = () => processElements(el => {
-            if (!el.getAttribute('data-original-code')) {
-              el.setAttribute('data-original-code', el.innerHTML);
+            if (!el.__originalNodes) {
+              el.__originalNodes = Array.from(el.childNodes);
             }
           });
 
           const resetProcessed = () => processElements(el => {
-            const originalCode = el.getAttribute('data-original-code');
-            if (originalCode) {
+            if (el.__originalNodes) {
               el.removeAttribute('data-processed');
-              el.innerHTML = DOMPurify.sanitize(originalCode);
+              el.replaceChildren(...el.__originalNodes);
             }
           });
           const loadMermaid = async (theme) => {
@@ -200,7 +205,10 @@
             initMermaid(isDark ? 'dark' : 'default');
           });
 
-          const mode = localStorage.getItem('dark_mode');
+          const mode =
+            localStorage.getItem('dark_mode') ||
+            document.documentElement.getAttribute('data-theme-mode') ||
+            'auto';
           if (mode === 'auto') {
             const osMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
             initMermaid(osMode ? 'dark' : 'default');
@@ -214,10 +222,15 @@
       <%_ if (config.highlight.enable || config.syntax_highlighter === "highlight.js") { _%>
         <%- js({ src: "js/insert_highlight.js", "data-pjax": true }) %>
       <%_ } _%>
+      <%_ if (theme.anchor?.explicit?.enable || theme.anchor?.auto?.enable) { _%>
+        <%- js({ src: "js/anchor.js", "data-pjax": true }) %>
+      <%_ } _%>
       <%- js({ src: 'js/tabs.js', 'data-pjax': true, defer: true }) %>
+      <%- js({ src: 'js/gallery.js', 'data-pjax': true, defer: true }) %>
+      <%- js({ src: 'js/tagRoulette.js', 'data-pjax': true, defer: true }) %>
       <%_ if (Array.isArray(theme.share) && theme.share.includes("weixin")) { _%>
-        <%- js({src: vendorCdn(theme.vendor.js.snapdom)[0], integrity: vendorCdnIntegrity(theme.vendor.js.snapdom)[0], crossorigin: "anonymous", defer: true, 'data-pjax': true}) %>
-        <%- js({src: vendorCdn(theme.vendor.js.qrcode)[0], integrity: vendorCdnIntegrity(theme.vendor.js.qrcode)[0], crossorigin: "anonymous", defer: true, 'data-pjax': true}) %>
+        <%- vendor('snapdom', { defer: true, 'data-pjax': true }) %>
+        <%- vendor('qrcode', { defer: true, 'data-pjax': true }) %>
       <%_ } _%>
       <script type="module" data-pjax>
         (async () => {
@@ -239,11 +252,11 @@
         })();
       </script>
       <%_ if (page.comments !== false) { _%>
-        <%- partial('post/comment', null, { cache: true }) %>
+        <%- partial('post/comment', null) %>
       <%_ } _%>
     <%_ } _%>
     <%_ if (is_home() && theme.subtitle?.typing?.enable) { _%>
-      <%- js({src: vendorCdn(theme.vendor.js.typed)[0], integrity: vendorCdnIntegrity(theme.vendor.js.typed)[0], crossorigin: "anonymous", defer: true, onload: "initSubtitleTyping()"}) %>
+      <%- vendor('typed', { defer: true, onload: "initSubtitleTyping()" }) %>
       <script data-pjax>
         window.subtitleTypingConfig = {
           strings: <%- JSON.stringify(theme.subtitle.typing.strings || []) %>,
@@ -253,9 +266,9 @@
           startDelay: <%= theme.subtitle.typing.startDelay || 300 %>,
           loop: <%= theme.subtitle.typing.loop !== false %>,
           shuffle: <%= theme.subtitle.typing.shuffle !== false %>,
-          showCursor: <%= JSON.stringify(theme.subtitle.typing.showCursor) %> || true,
+          showCursor: <%= JSON.stringify(theme.subtitle.typing.showCursor ?? true) %>,
           cursorChar: "<%= theme.subtitle.typing.cursorChar || '|' %>",
-          smartBackspace: <%= JSON.stringify(theme.subtitle.typing.smartBackspace) %> || false,
+          smartBackspace: <%= JSON.stringify(theme.subtitle.typing.smartBackspace ?? false) %>,
         };
 
         function initSubtitleTyping() {
@@ -291,7 +304,7 @@
 <%- outdate() %>
 
 <%_ if (theme.footer.busuanzi) { _%>
-  <%- js({src: vendorCdn(theme.vendor.js.busuanzi)[0], integrity: vendorCdnIntegrity(theme.vendor.js.busuanzi)[0], crossorigin: "anonymous", async: true}) %>
+  <%- vendor('busuanzi', { async: true }) %>
 <%_ } _%>
 
 <%_ if (theme.service_worker.enable) { _%>
@@ -309,11 +322,45 @@
 <%_ } _%>
 
 <%_ if (theme.math.enable) { _%>
+  <%_ if (theme.math.katex.enable) { _%>
+    <script data-pjax>
+      var __katexTagOverflowHandler;
+      if (__katexTagOverflowHandler) {
+        window.removeEventListener("resize", __katexTagOverflowHandler);
+      }
+      __katexTagOverflowHandler = function() {
+        _$$(".katex-display").forEach(function(elem) {
+          var ts = elem.querySelectorAll(".tag");
+          var eqns = elem.querySelectorAll(".base");
+          if (ts.length === 0 || eqns.length === 0) return;
+          var t = ts[0];
+          var lastEqn = eqns[eqns.length - 1];
+          var firstEqn = eqns[0];
+          if (lastEqn.getBoundingClientRect().right > t.getBoundingClientRect().left) {
+            t.classList.add("tag-overflowed");
+          } else if (firstEqn.getBoundingClientRect().left - elem.getBoundingClientRect().left >= t.offsetWidth / 2) {
+            t.classList.remove("tag-overflowed");
+          }
+        });
+      };
+      window.addEventListener("resize", __katexTagOverflowHandler);
+      window.katexTagOverflowHandler = __katexTagOverflowHandler;
+    </script>
+    <%_ if (!theme.math.katex.autoRender) { _%>
+      <script>
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", katexTagOverflowHandler, { once: true });
+        } else {
+          katexTagOverflowHandler();
+        }
+      </script>
+    <%_ } _%>
+  <%_ } _%>
   <%_ if (theme.math.katex.enable && theme.math.katex.autoRender) { _%>
-    <%- js({src: vendorCdn(theme.vendor.js.katex)[0], integrity: vendorCdnIntegrity(theme.vendor.js.katex)[0], crossorigin: "anonymous", defer: true, 'data-pjax': true}) %>
-    <%- js({src: vendorCdn(theme.vendor.js.katex_auto_render)[0], integrity: vendorCdnIntegrity(theme.vendor.js.katex_auto_render)[0], crossorigin: "anonymous", defer: true, onload: "renderMathInElement(_$('article'), {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});", 'data-pjax': true}) %>
+    <%- vendor('katex', { defer: true, 'data-pjax': true }) %>
+    <%- vendor('katex_auto_render', { defer: true, onload: "renderMathInElement(_$('article'), {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]});window.katexTagOverflowHandler?.();", 'data-pjax': true }) %>
   <% } else if (theme.math.mathjax.enable) { %>
-    <%- js({src: vendorCdn(theme.vendor.js.mathjax)[0], integrity: vendorCdnIntegrity(theme.vendor.js.mathjax)[0], crossorigin: "anonymous", defer: true, 'data-pjax': true}) %>
+    <%- vendor('mathjax', { defer: true, 'data-pjax': true }) %>
     <script data-pjax>
       window.MathJax = <%- JSON.stringify(theme.math.mathjax.options) %>;
     </script>
@@ -325,7 +372,8 @@
     <script>
     var setupAPlayer = () => {
       if (!<%= theme.player.disable_on_mobile %> || !window.matchMedia('(max-width: 768px)').matches) {
-        if (window.matchMedia('(max-width: 959px)').matches) {
+        const isMobile = window.matchMedia('(max-width: 959px)').matches;
+        if (isMobile) {
           const aplayer = _$('#aplayer');
           if (aplayer) {
             const aside = aplayer.parentNode?.parentNode;
@@ -339,16 +387,16 @@
         new APlayer({
           theme: "var(--color-link)",
           container: document.getElementById('aplayer'),
-          audio: <%- JSON.stringify(theme.player.aplayer.options.audio) %> || [],
-          fixed: isMobile ? true : (<%= JSON.stringify(theme.player.aplayer.options.fixed) %> || false),
-          autoplay: <%= JSON.stringify(theme.player.aplayer.options.autoplay) %> || false,
-          loop: '<%= theme.player.aplayer.options.loop %>' || 'all',
-          order: '<%= theme.player.aplayer.options.order %>' || 'list',
-          preload: '<%= theme.player.aplayer.options.preload %>' || 'auto',
-          volume: <%= JSON.stringify(theme.player.aplayer.options.volume) %> || 0.7,
-          mutex: <%= JSON.stringify(theme.player.aplayer.options.mutex) %> || true,
-          listFolded: <%= JSON.stringify(theme.player.aplayer.options.listFolded) %> || false,
-          lrcType: <%= JSON.stringify(theme.player.aplayer.options.lrcType) %> || 0,
+          audio: <%- JSON.stringify(theme.player.aplayer.options.audio ?? []) %>,
+          fixed: isMobile ? true : (<%= JSON.stringify(theme.player.aplayer.options.fixed ?? false) %>),
+          autoplay: <%= JSON.stringify(theme.player.aplayer.options.autoplay ?? false) %>,
+          loop: '<%= theme.player.aplayer.options.loop || 'all' %>',
+          order: '<%= theme.player.aplayer.options.order || 'list' %>',
+          preload: '<%= theme.player.aplayer.options.preload || 'auto' %>',
+          volume: <%= JSON.stringify(theme.player.aplayer.options.volume ?? 0.7) %>,
+          mutex: <%= JSON.stringify(theme.player.aplayer.options.mutex ?? true) %>,
+          listFolded: <%= JSON.stringify(theme.player.aplayer.options.listFolded ?? false) %>,
+          lrcType: <%= JSON.stringify(theme.player.aplayer.options.lrcType ?? 0) %>,
         });
       }
     }
@@ -375,14 +423,14 @@
       <%_ } _%>
     </script>
   <%_ } _%>
-  <%- js({src: vendorCdn(theme.vendor.js.aplayer)[0], integrity: vendorCdnIntegrity(theme.vendor.js.aplayer)[0], crossorigin: "anonymous", defer: true, onload: "setupAPlayer()"}) %>
+  <%- vendor('aplayer', { defer: true, onload: "setupAPlayer()" }) %>
   <%_ if (theme.player.meting.enable) { _%>
-    <%- js({src: vendorCdn(theme.vendor.js.meting)[0], integrity: vendorCdnIntegrity(theme.vendor.js.meting)[0], crossorigin: "anonymous", defer: true}) %>
+    <%- vendor('meting', { defer: true }) %>
   <%_ } _%>
 <%_ } _%>
 
 <%_ if (theme.pangu.enable) { _%>
-  <%- js({src: vendorCdn(theme.vendor.js.pangu)[0], integrity: vendorCdnIntegrity(theme.vendor.js.pangu)[0], crossorigin: "anonymous", defer: true}) %>
+  <%- vendor('pangu', { defer: true }) %>
   <script data-pjax>
     if (document.readyState === "loading") {
       document.addEventListener('DOMContentLoaded', () => {

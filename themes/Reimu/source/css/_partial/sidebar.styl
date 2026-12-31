@@ -83,12 +83,10 @@
     min-height: 100px;
     width: 100px;
     height: 100px;
-    border-radius: 50%;
-    transition: opacity 0.3s;
+    border-radius: post-radius;
     opacity: 0;
     object-fit: cover;
     margin: 20px;
-    box-shadow: 0 0 15px 5px var(--color-red-6-shadow);
     will-change: transform;
     transition: 0.3s;
 
@@ -122,7 +120,7 @@
   padding: 24px 0;
   color: var(--red-0);
   opacity: 0.8;
-  transition: opacity 0.5s, color 0.5s;
+  transition: opacity 0.3s, color 0.3s;
 
   &:hover {
     opacity: 1;
@@ -226,6 +224,12 @@ if ('twitter' in social-keys) {
   }
 }
 
+if ('bluesky' in social-keys) {
+  .icon-bluesky {
+    color: #1185fe;
+  }
+}
+
 if ('instagram' in social-keys) {
   .icon-instagram {
     color: #e1306c;
@@ -316,6 +320,12 @@ if ('deviantart' in social-keys) {
   }
 }
 
+if ('mastodon' in social-keys) {
+  .icon-mastodon {
+    color: #6364ff;
+  }
+}
+
 if ('stackoverflow' in social-keys) {
   .icon-stackoverflow {
     color: #f48024;
@@ -353,17 +363,15 @@ if ('tiktok' in social-keys) {
   }
 }
 
-.sidebar-social {
-  if ('weixin' in social-keys) {
-     .icon-weixin {
-      color: #09b83e;
-    }
+if ('weixin' in social-keys) {
+  .icon-weixin {
+    color: #09b83e;
   }
+}
 
-  if ('qq' in social-keys) {
-    .icon-qq {
-      color: #12b7f5;
-    }
+if ('qq' in social-keys) {
+  .icon-qq {
+    color: #12b7f5;
   }
 }
 
@@ -390,7 +398,7 @@ $menu-link {
   margin: 8px auto;
   justify-content: center;
   border: 10px var(--color-red-3-shadow) double;
-  transition: border 0.5s, background 0.5s, color 0.5s;
+  transition: border 0.3s, background 0.3s, color 0.3s;
 
   &:hover {
     border: 10px var(--color-h2-after) double;
@@ -413,7 +421,7 @@ $menu-link {
   @extend $menu-link;
   font-size: 24px;
   font-weight: 400;
-  transition: transform 0.3s, background 0.5s, color 0.5s;
+  transition: transform 0.3s, background 0.3s, color 0.3s;
   will-change: transform;
 
   &:before {

@@ -223,7 +223,6 @@ function createCalendar(element, contributionData) {
         tile.className = "tile";
         tile.dataset.level = c.level;
         tile.title = getTooltip(c, date);
-        tile.dataset.level = c.level;
         tile.dataset.date = c.date; // 添加日期数据
         tile.addEventListener("click", tileClickHandler);
         tiles.push(tile);
@@ -322,20 +321,25 @@ function getLevelFromWordCount(totalCount) {
 var currentDate = new Date();
 
 function transformArticlesData(articlesData) {
+  // [local patch] 按本地自然日聚合：原实现按完整 ISO 时间戳分组，
+  // 同一天的多篇文章会各自成条，后续按自然日建映射时又被覆盖，只剩最后一篇。
   const dailyStats = articlesData.reduce((map, { date, wordcount }) => {
-    if (new Date(date) > currentDate) {
-      return map; // 忽略未来的日期
+    const day = new Date(date);
+    if (isNaN(day) || day > currentDate) {
+      return map; // 忽略无效或未来的日期
     }
-    const entry = map.get(date) ?? { count: 0, post: 0 };
-    return map.set(date, {
+    const key = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`;
+    const entry = map.get(key) ?? { count: 0, post: 0, date: day.getTime() };
+    return map.set(key, {
       count: entry.count + wordcount,
       post: entry.post + 1,
+      date: entry.date,
     });
   }, new Map());
 
-  return Array.from(dailyStats, ([dayStr, { count, post }]) => ({
+  return Array.from(dailyStats.values(), ({ date, count, post }) => ({
     level: getLevelFromWordCount(count),
-    date: new Date(dayStr).getTime(),
+    date,
     count,
     post,
   }));

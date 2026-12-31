@@ -14,6 +14,14 @@ date: 2026-05-02 21:10:00
 - 昵称：无名之辈不虚名
 - GitHub：[@xiaomingtongxue123456](https://github.com/xiaomingtongxue123456)
 
+## 写作热力图
+
+{% heatMapCard %}
+
+## 标签轮盘
+
+{% tagRoulette "Hexo,Git,教程,学习,生活,博客" 🎲 %}
+
 ## 联系
 
 欢迎通过 GitHub 提 Issue 或留言交流。

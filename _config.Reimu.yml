@@ -11,6 +11,25 @@ generator_search:
   field: post
   content: true
 
+# 文章底部分享按钮（weixin 会生成本地分享卡片二维码，依赖主题内置 qrcode/snapdom）
+share:
+  - qq
+  - weixin
+  - weibo
+
+# 数学公式（KaTeX 服务端渲染，依赖 @reimujs/hexo-renderer-markdown-it-plus）
+math:
+  enable: true
+  katex:
+    enable: true
+    autoRender: false
+  mathjax:
+    enable: false
+
+# PJAX 无刷新跳转（与 relative_link: true 不兼容，当前配置为 false）
+pjax:
+  enable: true
+
 # 第三方静态资源源站（主题默认 npm.webcache.cn 在部分网络下返回 403，
 # 会导致不蒜子访问量、烟花、复制按钮、图片懒加载等脚本加载失败）
 # 统一切到 jsdelivr；各资源与主题内置的 SRI 哈希已逐项校验一致

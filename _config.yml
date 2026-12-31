@@ -110,6 +110,12 @@ feed:
   order_by: -date
   icon: /images/favicon.ico
 
+# Markdown 渲染器（@reimujs/hexo-renderer-markdown-it-plus）
+# 数学公式采用 KaTeX 服务端渲染（_config.Reimu.yml 中 math.katex.autoRender: false）
+# 注意：rawLaTeX 必须保持 false，设为 true 会关闭服务端渲染、改由浏览器端渲染
+markdown_it_plus:
+  rawLaTeX: false
+
 # 站点地图
 sitemap:
   path: sitemap.xml

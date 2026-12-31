@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+# 统一时区，与 _config.yml 的 timezone（Asia/Shanghai）保持一致，避免跨零点文章的日期路径偏差
+env:
+  TZ: Asia/Shanghai
+
 jobs:
   build-deploy:
     runs-on: ubuntu-latest

@@ -108,7 +108,7 @@ feed:
   content_limit: 140
   content_limit_delim: ' '
   order_by: -date
-  icon: /images/favicon.ico
+  icon: /favicon.ico
 
 # Markdown 渲染器（@reimujs/hexo-renderer-markdown-it-plus）
 # 数学公式采用 KaTeX 服务端渲染（_config.Reimu.yml 中 math.katex.autoRender: false）

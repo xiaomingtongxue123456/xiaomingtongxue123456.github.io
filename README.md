@@ -130,7 +130,7 @@ $$
 
 ## 已知事项
 
-- 主题自带的 `themes/Reimu/source/images/favicon.ico` 会覆盖站点 `source/images/favicon.ico`（同名文件构建时以主题为准），所以更换 favicon 必须同时更新主题目录里那份；当前文件仅主题副本更新为 4 尺寸新图标，站点同名文件为同步副本，`_config.Reimu.yml` 的 `favicon` 带 `?v=2` 用于绕过浏览器缓存
+- 站点图标放在站点根目录 `source/favicon.ico`（多尺寸 ICO），由 `_config.Reimu.yml` 的 `favicon: /favicon.ico?v=3` 引用；**不要放进 `source/images/favicon.ico`**，那样会被主题自带的同名旧文件覆盖（构建时主题文件优先）。主题目录里的 favicon 保持上游原样，不修改
 
 - 评论系统未开启：主题内置 valine / waline / twikoo / gitalk / giscus / utterances / beaudar / disqus 等，均需外部账号或部署服务；最轻量的是 giscus（需先在仓库开启 Discussions 并到 giscus.app 获取 repoId / categoryId 后写入 `_config.Reimu.yml`）
 - 未接入百度统计、Algolia、APlayer 音乐播放器：分别需要百度统计账号、Algolia 账号与索引上传密钥、可用的歌单来源；配置位都在 `themes/Reimu/_config.yml` 中，需要时再填
